@@ -20,6 +20,7 @@ The tests cover all 24 published room/duration prices, WhatsApp message encoding
 
 - Package rates and room options: `src/main.js`.
 - Public copy, phone numbers, FAQs and privacy information: `index.html`.
+- Directions link to the centre's owner-provided Google Maps pin. Instagram links use `ayshuz_postnatal_and_wellness`, without tracking parameters.
 - Colours, responsive layouts, and motion: `src/style.css`.
 - Optimized source artwork and extracted logo/favicon: `public/images/`.
 - The 10-day 2 BHK AC price is **₹39,990** and the 40-day 2 BHK AC price is **₹1,35,500**, as shown on their supplied posters.

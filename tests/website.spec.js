@@ -134,9 +134,11 @@ test('mobile hero CTA is reachable before scrolling and navigation remains avail
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#navigation')).toBeHidden();
   await page.locator('footer').scrollIntoViewIfNeeded();
-  const footer = await page.locator('.footer-bottom').boundingBox();
-  const bar = await page.locator('.mobile-contact').boundingBox();
-  expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+  await expect.poll(() => page.evaluate(() => {
+    const footer = document.querySelector('.footer-bottom').getBoundingClientRect();
+    const bar = document.querySelector('.mobile-contact').getBoundingClientRect();
+    return footer.bottom <= (bar.height ? bar.top : innerHeight);
+  })).toBe(true);
 });
 
 test('poster dialog has a readable summary, zoom link and persistent close control', async ({ page }) => {

@@ -32,7 +32,7 @@ The browser tests cover all 24 published room/duration prices, WhatsApp message 
 - Interactive pricing cards stay still; 3D tilt is limited to the decorative hero artwork. Decorative animations stop after a few cycles and respect reduced-motion preferences.
 - Named dialogs provide a readable treatment schedule, optional original poster, image-loading feedback, and persistent close/WhatsApp controls. Quick-contact links reflect the enquiry service, including services opened from the outpatient/wellness cards. Floating contact controls disappear while the enquiry form or a dialog is visible.
 - Mobile price comparison uses six duration cards with all four prices; desktop retains the table. Outpatient text and its action stack at mobile widths. The smaller mother/baby artwork appears alongside the mobile headline.
-- A visible language link opens a Malayalam **core-information guide**, not a complete translation of the interactive English site. It includes services, shared-source prices, booking guidance, contact and privacy information. Clinical schedules remain in English.
+- The Malayalam page preserves the approved Malayalam wording but uses the same hero artwork, navigation, care cards, interactive package selector, room controls, comparison layouts, centre imagery, dialogs, contact form and animations as English. Both pages load the same stylesheet and JavaScript. Language switching carries only stay/room/AC preferences; names are never included. Clinical schedules and their highlights remain explicitly labelled English, as before.
 
 These are implementation and heuristic UX checks, not a formal accessibility certification or a substitute for testing with actual mothers and family members. Real room photos, verified staff credentials, and consented testimonials would strengthen trust; do not invent them.
 
@@ -61,7 +61,7 @@ The image preparation script is optional: `node scripts/prepare-assets.mjs "<ori
 - Clinician-reviewed treatment explanations and guidance on which duration suits which recovery needs.
 - Price effective date, response time, deposit and cancellation policy. No dates, guarantees or terms have been invented; pricing caveats remain where needed.
 - Original editable artwork or revised posters for spelling corrections inside the raster images. Website schedule text uses corrected spelling (Kizhi, alternate days, complimentary, times); original posters are preserved as source documents.
-- Owner review of the Malayalam summary and any future full translation.
+- The owner confirmed the existing Malayalam wording during the layout-consistency fix. Any future translation of the English clinical schedules still needs review.
 - Changing the WhatsApp Business display name to “Ayshu’z Postnatal Care” requires the owner's WhatsApp account access and is not a website change.
 
 ## Netlify deployment

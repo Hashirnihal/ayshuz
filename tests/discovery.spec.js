@@ -75,7 +75,7 @@ test('price comparison shows all four room prices per mobile card and a desktop 
   expect(comparison.y).toBeGreaterThanOrEqual(summary.y + summary.height);
 });
 
-test('Malayalam guide renders shared prices without JavaScript and links back to English', async ({ browser, request }) => {
+test('Malayalam renders shared prices without JavaScript and keeps package links in Malayalam', async ({ browser, request }) => {
   const response = await request.get('/ml.html');
   const html = await response.text();
   expect(html).toContain('<html lang="ml">');
@@ -87,8 +87,9 @@ test('Malayalam guide renders shared prices without JavaScript and links back to
   await expect(page.locator('.price-card dd')).toHaveCount(24);
   await expect(page.locator('.language-switch a')).toHaveAttribute('href', '/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#package-prices summary').click();
   await page.locator('.price-card').last().locator('a').click();
-  await expect(page).toHaveURL(/stay=40&room=1&ac=0#packages$/);
+  await expect(page).toHaveURL(/\/ml(?:\.html)?\?stay=40&room=1&ac=0#packages$/);
   await context.close();
 });
 

@@ -1,6 +1,8 @@
 import './style.css';
 import { packages, currency } from './packages.js';
 import { schedules } from './schedules.js';
+const isMalayalam = document.documentElement.lang === 'ml';
+const text = (english, malayalam) => isMalayalam ? malayalam : english;
 const whatsapp = message => `https://wa.me/919947013023?text=${encodeURIComponent(message)}`;
 const enquiryInterest = document.querySelector('#enquiry-interest');
 let enquiryInterestEdited = false;
@@ -11,7 +13,7 @@ enquiryInterest.addEventListener('change', () => {
 const durationOptions = document.querySelector('#duration-options');
 for (const { days } of packages) {
   const label = document.createElement('label');
-  label.innerHTML = `<input type="radio" name="duration" value="${days}" ${days === 14 ? 'checked' : ''} /><span><span><strong>${days}</strong> days</span><span class="duration-price"></span></span>`;
+  label.innerHTML = `<input type="radio" name="duration" value="${days}" ${days === 14 ? 'checked' : ''} /><span><span><strong>${days}</strong> ${text('days', 'ദിവസം')}</span><span class="duration-price"></span></span>`;
   durationOptions.append(label);
 }
 
@@ -27,9 +29,9 @@ if (['stay', 'room', 'ac'].some(key => sharedParams.has(key))) {
     document.querySelector(`input[name="duration"][value="${sharedParams.get('stay')}"]`).checked = true;
     document.querySelector(`input[name="room"][value="${sharedParams.get('room') === '1' ? '0' : '2'}"]`).checked = true;
     document.querySelector('#air-conditioning').checked = sharedParams.get('ac') === '1';
-    notice.textContent = 'A shared choice, ready to explore. You can change any preference below.';
+    notice.textContent = text('A shared choice, ready to explore. You can change any preference below.', 'നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ് തയ്യാറാണ്. താഴെ വിവരങ്ങൾ മാറ്റാം.');
   } else {
-    notice.textContent = 'This shared package link is incomplete or unavailable. Showing the default 14-day, 1 BHK, Non-AC choice instead. Choose your preferences below.';
+    notice.textContent = text('This shared package link is incomplete or unavailable. Showing the default 14-day, 1 BHK, Non-AC choice instead. Choose your preferences below.', 'ഈ പാക്കേജ് ലിങ്ക് അപൂർണ്ണമാണ്. 14 ദിവസം, 1 BHK, Non-AC ആണ് ഇപ്പോൾ കാണിക്കുന്നത്. താഴെ തിരഞ്ഞെടുപ്പ് മാറ്റാം.');
   }
 }
 
@@ -60,12 +62,12 @@ function updateQuickContact(href) {
 function updateEnquiryReview() {
   const stay = enquiryStay();
   const serviceNotes = {
-    'outpatient postnatal care': 'Outpatient postnatal care. Ask our team about pricing, suitability, and appointments.',
-    'the one-day rejuvenation package': 'One-day rejuvenation · ₹1,500 published package rate. Confirm current details with our team.',
-    'visiting the centre': 'A visit to the centre. Ask our team to arrange a suitable time.',
+    'outpatient postnatal care': text('Outpatient postnatal care. Ask our team about pricing, suitability, and appointments.', 'ഔട്ട്പേഷ്യന്റ് പ്രസവാനന്തര പരിചരണം. ചികിത്സാ പദ്ധതി, സമയം, നിരക്ക് എന്നിവ അറിയാൻ ബന്ധപ്പെടുക.'),
+    'the one-day rejuvenation package': text('One-day rejuvenation · ₹1,500 published package rate. Confirm current details with our team.', 'ഒരു ദിവസത്തെ വെൽനെസ് പാക്കേജ് — ₹1,500. അപ്പോയിന്റ്മെന്റും അനുയോജ്യതയും മുൻകൂട്ടി ഉറപ്പാക്കുക.'),
+    'visiting the centre': text('A visit to the centre. Ask our team to arrange a suitable time.', 'കേന്ദ്രം നേരിട്ട് സന്ദർശിക്കാനും ചോദിക്കാം.'),
   };
   document.querySelector('#enquiry-selection').textContent = stay
-    ? `${stay.days}-day stay · ${stay.room} · ${stay.cooling} · ${stay.price} published package total. Confirm current pricing and availability.`
+    ? text(`${stay.days}-day stay · ${stay.room} · ${stay.cooling} · ${stay.price} published package total. Confirm current pricing and availability.`, `${stay.days} ദിവസം · ${stay.room} · ${stay.cooling} · ${stay.price}. ബുക്കിങ്ങിന് മുമ്പ് നിലവിലെ നിരക്കും ലഭ്യതയും ഉറപ്പാക്കുക.`)
     : serviceNotes[enquiryInterest.value];
   document.querySelector('#edit-accommodation').hidden = !stay;
   const details = stay ? ` My preferred room is ${stay.room}, ${stay.cooling} (published rate ${stay.price}).` : '';
@@ -76,12 +78,12 @@ function updateEnquiryReview() {
 function updatePackage() {
   const { days, room, cooling, price } = selectedStay();
   document.querySelector('#selected-days').textContent = days;
-  document.querySelector('#selected-room').textContent = `${room} · ${cooling} accommodation`;
+  document.querySelector('#selected-room').textContent = text(`${room} · ${cooling} accommodation`, `${room} · ${cooling} മുറി`);
   document.querySelector('#package-price').textContent = price;
   document.querySelector('#package-highlights').textContent = `In this ${days}-day schedule: ${schedules[days].highlight} All care is subject to assessment.`;
-  document.querySelector('#selection-feedback').textContent = `${days} days · ${room} · ${cooling} · ${price}`;
+  document.querySelector('#selection-feedback').textContent = `${days} ${text('days', 'ദിവസം')} · ${room} · ${cooling} · ${price}`;
   document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
-  document.querySelector('#duration-price-context').textContent = `Published totals for ${room} · ${cooling}. Not nightly rates.`;
+  document.querySelector('#duration-price-context').textContent = text(`Published totals for ${room} · ${cooling}. Not nightly rates.`, `${room} · ${cooling} — മുഴുവൻ താമസത്തിനുള്ള പാക്കേജ് തുക.`);
   durationOptions.querySelectorAll('.duration-price').forEach((element, index) => {
     element.textContent = selectedStay(packages[index]).price;
   });
@@ -89,6 +91,10 @@ function updatePackage() {
   link.search = new URLSearchParams({ stay: days, room: room.startsWith('1') ? '1' : '2', ac: cooling === 'AC' ? '1' : '0' });
   link.hash = 'packages';
   document.querySelector('#stay-link').value = link.href;
+  const alternate = new URL(isMalayalam ? '/' : '/ml.html', window.location.origin);
+  alternate.search = link.search;
+  alternate.hash = window.location.hash;
+  document.querySelector('.language-switch a').href = alternate.href;
   document.querySelector('#share-status').textContent = '';
   if (!enquiryInterestEdited) enquiryInterest.value = `a ${days}-day postnatal stay`;
   updateEnquiryReview();
@@ -104,12 +110,12 @@ document.querySelector('#copy-stay').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(link);
     status.textContent = input.value === link
-      ? 'Package link copied. Share it with someone planning your stay.'
-      : 'Your choice changed while copying. Copy the updated link again.';
+      ? text('Package link copied. Share it with someone planning your stay.', 'പാക്കേജ് ലിങ്ക് പകർത്തി. കുടുംബവുമായി പങ്കിടാം.')
+      : text('Your choice changed while copying. Copy the updated link again.', 'തിരഞ്ഞെടുപ്പ് മാറി. പുതിയ ലിങ്ക് വീണ്ടും പകർത്തൂ.');
   } catch {
     input.focus();
     input.select();
-    status.textContent = 'Automatic copying is unavailable. Select and copy the package link above.';
+    status.textContent = text('Automatic copying is unavailable. Select and copy the package link above.', 'സ്വയം പകർത്താനാകുന്നില്ല. മുകളിലെ പാക്കേജ് ലിങ്ക് തിരഞ്ഞെടുത്ത് പകർത്തൂ.');
   }
 });
 
@@ -117,13 +123,13 @@ const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
 function closeMenu() {
   menu.setAttribute('aria-expanded', 'false');
-  menu.setAttribute('aria-label', 'Open navigation');
+  menu.setAttribute('aria-label', text('Open navigation', 'മെനു തുറക്കൂ'));
   navigation.classList.remove('is-open');
 }
 menu.addEventListener('click', () => {
   const open = menu.getAttribute('aria-expanded') !== 'true';
   menu.setAttribute('aria-expanded', String(open));
-  menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  menu.setAttribute('aria-label', open ? text('Close navigation', 'മെനു അടയ്ക്കൂ') : text('Open navigation', 'മെനു തുറക്കൂ'));
   navigation.classList.toggle('is-open', open);
 });
 navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));

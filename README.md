@@ -18,7 +18,17 @@ npx playwright install chromium
 npm test
 ```
 
-The eight tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, overflow at five viewport widths, server-rendered pricing, and matching structured data. Set `PLAYWRIGHT_BASE_URL=https://ayshuz.netlify.app` to run the same tests against the public deployment.
+The twelve tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, overflow at five viewport widths, server-rendered pricing, and matching structured data. UX checks also verify 16px essential copy, 44px minimum package controls, mobile CTA visibility, persistent navigation, poster zoom/close controls, and preservation of enquiry preferences. Set `PLAYWRIGHT_BASE_URL=https://ayshuz.netlify.app` to run the same tests against the public deployment.
+
+## Usability
+
+- Primary information uses 16px or larger text; supporting notes use 14px, with a darker muted colour for readability.
+- Navigation stays available while scrolling. The mobile Call / WhatsApp bar replaces the floating button, with bottom spacing and safe-area support.
+- Package changes announce the complete selection beside the controls. A visitor's explicitly selected enquiry service is not overwritten, and residential messages retain room and AC preferences.
+- Interactive pricing cards stay still; 3D tilt is limited to the decorative hero artwork. Decorative animations stop after a few cycles and respect reduced-motion preferences.
+- Named dialogs provide a readable service summary, full-size poster link, image-loading feedback, and a close button that stays visible during scrolling.
+
+These are implementation and heuristic UX checks, not a formal accessibility certification or a substitute for testing with actual mothers and family members. Real room photos, verified staff credentials, and consented testimonials would strengthen trust; do not invent them.
 
 ## Content
 

@@ -1,6 +1,9 @@
 import './style.css';
 import { packages, currency } from './packages.js';
 const whatsapp = message => `https://wa.me/919947013023?text=${encodeURIComponent(message)}`;
+const enquiryInterest = document.querySelector('#enquiry-interest');
+let enquiryInterestEdited = false;
+enquiryInterest.addEventListener('change', () => { enquiryInterestEdited = true; });
 const durationOptions = document.querySelector('#duration-options');
 for (const { days } of packages) {
   const label = document.createElement('label');
@@ -13,18 +16,24 @@ function selectedPackage() {
   return packages.find(item => item.days === days);
 }
 
-function updatePackage() {
+function selectedStay() {
   const selected = selectedPackage();
   const roomIndex = Number(document.querySelector('input[name="room"]:checked').value);
   const ac = document.querySelector('#air-conditioning').checked;
   const room = `${roomIndex === 0 ? '1' : '2'} BHK`;
   const cooling = ac ? 'AC' : 'Non-AC';
   const price = currency.format(selected.prices[roomIndex + Number(ac)]);
-  document.querySelector('#selected-days').textContent = selected.days;
+  return { days: selected.days, room, cooling, price };
+}
+
+function updatePackage() {
+  const { days, room, cooling, price } = selectedStay();
+  document.querySelector('#selected-days').textContent = days;
   document.querySelector('#selected-room').textContent = `${room} · ${cooling} accommodation`;
   document.querySelector('#package-price').textContent = price;
-  document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${selected.days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
-  document.querySelector('#enquiry-interest').value = `a ${selected.days}-day postnatal stay`;
+  document.querySelector('#selection-feedback').textContent = `${days} days · ${room} · ${cooling} · ${price}`;
+  document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
+  if (!enquiryInterestEdited) enquiryInterest.value = `a ${days}-day postnatal stay`;
 }
 document.querySelectorAll('.package-picker input').forEach(input => input.addEventListener('change', updatePackage));
 updatePackage();
@@ -43,6 +52,10 @@ menu.addEventListener('click', () => {
   navigation.classList.toggle('is-open', open);
 });
 navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+document.addEventListener('click', event => {
+  if (!event.target.closest('.header')) closeMenu();
+});
+window.matchMedia('(min-width: 801px)').addEventListener('change', closeMenu);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
     closeMenu();
@@ -51,13 +64,31 @@ document.addEventListener('keydown', event => {
 });
 
 const posterDialog = document.querySelector('#poster-dialog');
+const posterImage = document.querySelector('#poster-image');
+const posterStatus = document.querySelector('#poster-status');
+posterImage.addEventListener('load', () => { posterStatus.textContent = ''; });
+posterImage.addEventListener('error', () => {
+  posterStatus.textContent = 'The poster could not be loaded. Try the full-size link above, or contact our team for the schedule.';
+});
 function openPoster(name, title) {
-  const image = document.querySelector('#poster-image');
-  image.src = `/images/${name}.webp`;
-  image.alt = `${title}: original Ayshu'z poster with services and published details`;
+  const source = `/images/${name}.webp`;
+  posterStatus.textContent = 'Loading poster…';
+  posterImage.src = source;
+  posterImage.alt = `${title}: original Ayshu'z poster with services and published details`;
+  document.querySelector('#poster-original').href = source;
   document.querySelector('#poster-title').textContent = title;
-  posterDialog.querySelector('a').href = whatsapp(`Hello Ayshu'z, I'd like more information about ${title.toLowerCase()}.`);
+  if (name.startsWith('package-')) {
+    const { days, room, cooling, price } = selectedStay();
+    document.querySelector('#poster-summary').textContent = `${days}-day stay · ${room} · ${cooling} · ${price} published package rate. Includes scheduled mother care, baby bath and massage, meals for mother and bystander, patient medicines, and laundry.`;
+    document.querySelector('#poster-enquiry').href = document.querySelector('#package-enquiry').href;
+  } else {
+    document.querySelector('#poster-summary').textContent = name === 'wellness'
+      ? 'One-day rejuvenation: ₹1,500 published rate. Head, face, foot and full-body oil massage, steam bath, Kizhi, and doctor consultation.'
+      : 'Outpatient postnatal care: visit for care and return home without residential admission. Contact our team for pricing, suitability, and appointments.';
+    document.querySelector('#poster-enquiry').href = whatsapp(`Hello Ayshu'z, I'd like more information about ${title.toLowerCase()}.`);
+  }
   posterDialog.showModal();
+  posterDialog.scrollTop = 0;
 }
 document.querySelector('#package-details').addEventListener('click', () => {
   const { days } = selectedPackage();
@@ -78,9 +109,13 @@ document.querySelectorAll('dialog').forEach(dialog => {
 document.querySelector('#enquiry-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = document.querySelector('#enquiry-name').value.trim();
-  const interest = document.querySelector('#enquiry-interest').value;
+  const interest = enquiryInterest.value;
+  const { days, room, cooling, price } = selectedStay();
+  const stayDetails = interest === `a ${days}-day postnatal stay`
+    ? ` My preferred room is ${room}, ${cooling} (published rate ${price}).`
+    : '';
   const greeting = name ? `Hello Ayshu'z, my name is ${name}.` : `Hello Ayshu'z.`;
-  window.location.assign(whatsapp(`${greeting} I'd like to know more about ${interest}. Please share current details and availability.`));
+  window.location.assign(whatsapp(`${greeting} I'd like to know more about ${interest}.${stayDetails} Please share current details and availability.`));
 });
 document.querySelector('#year').textContent = new Date().getFullYear();
 

@@ -17,6 +17,8 @@ test('all published package prices and enquiry links match the supplied posters'
       await page.locator('#air-conditioning').setChecked(index % 2 === 1);
       const price = `₹${values[index].toLocaleString('en-IN')}`;
       await expect(page.locator('#package-price')).toHaveText(price);
+      await expect(page.locator('#selection-feedback')).toContainText(`${days} days`);
+      await expect(page.locator('#selection-feedback')).toContainText(price);
       const href = await page.locator('#package-enquiry').getAttribute('href');
       const message = new URL(href).searchParams.get('text');
       expect(message).toContain(`${days}-day`);
@@ -57,6 +59,9 @@ test('enquiry opens an encoded, reviewable WhatsApp message without submitting p
   });
   await page.locator('#enquiry-name').fill('A & B');
   await page.locator('#enquiry-interest').selectOption('outpatient postnatal care');
+  await page.locator('input[name="duration"][value="21"]').check();
+  await page.locator('#air-conditioning').check();
+  await expect(page.locator('#enquiry-interest')).toHaveValue('outpatient postnatal care');
   await page.getByRole('button', { name: 'Continue on WhatsApp' }).click();
   await expect.poll(() => outgoing).toBeTruthy();
   const url = new URL(outgoing);
@@ -89,4 +94,83 @@ test('reduced motion removes decorative movement and keeps content visible', asy
   await page.goto('/');
   expect(await page.locator('.floating-note').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
   expect(await page.locator('.care-card').first().evaluate(element => getComputedStyle(element).opacity)).toBe('1');
+});
+
+test('essential copy stays readable and day choices have comfortable touch targets', async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const sizes = await page.locator('.hero-detail, .care-card p, .included-note p, .faq-list p, .enquiry-form label').evaluateAll(elements =>
+      elements.map(element => parseFloat(getComputedStyle(element).fontSize)));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+    const targets = await page.locator('.duration-options label, .room-options label, #air-conditioning').evaluateAll(elements =>
+      elements.map(element => ({ width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height })));
+    for (const target of targets) {
+      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('mobile hero CTA is reachable before scrolling and navigation remains available', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const cta = await page.locator('.hero-actions .button').boundingBox();
+  const contactBar = await page.getByRole('navigation', { name: 'Quick contact' }).boundingBox();
+  expect(cta.y + cta.height).toBeLessThan(contactBar.y);
+  await page.locator('#questions').scrollIntoViewIfNeeded();
+  const header = await page.locator('.header').boundingBox();
+  expect(header.y).toBe(0);
+  const menu = page.getByRole('button', { name: 'Open navigation' });
+  await menu.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await menu.click();
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#navigation')).toBeHidden();
+  await page.locator('footer').scrollIntoViewIfNeeded();
+  const footer = await page.locator('.footer-bottom').boundingBox();
+  const bar = await page.locator('.mobile-contact').boundingBox();
+  expect(footer.y + footer.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('poster dialog has a readable summary, zoom link and persistent close control', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('input[name="duration"][value="40"]').check();
+  await page.locator('input[name="room"][value="2"]').check();
+  await page.locator('#air-conditioning').check();
+  await page.locator('#package-details').click();
+  const dialog = page.getByRole('dialog', { name: '40-day postnatal wellness package' });
+  await expect(dialog).toBeVisible();
+  await expect(page.locator('#poster-summary')).toContainText('2 BHK · AC · ₹1,35,500');
+  await expect(page.locator('#poster-original')).toHaveAttribute('href', '/images/package-40.webp');
+  await expect.poll(() => page.locator('#poster-image').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+  await dialog.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  const close = page.getByRole('button', { name: 'Close package details' });
+  await expect(close).toBeInViewport();
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#package-details')).toBeFocused();
+});
+
+test('package enquiry form retains the selected room and cooling preference', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('input[name="duration"][value="28"]').check();
+  await page.locator('input[name="room"][value="2"]').check();
+  await page.locator('#air-conditioning').check();
+  let message;
+  await page.route('https://wa.me/**', async route => {
+    message = new URL(route.request().url()).searchParams.get('text');
+    await route.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp navigation intercepted for test' });
+  });
+  await page.getByRole('button', { name: 'Continue on WhatsApp' }).click();
+  await expect.poll(() => message).toContain('28-day postnatal stay');
+  expect(message).toContain('2 BHK, AC');
+  expect(message).toContain('₹90,000');
 });

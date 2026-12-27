@@ -9,7 +9,9 @@ test('answer content and complete pricing are present in server HTML without Jav
   const table = html.match(/<tbody>([\s\S]*?)<\/tbody>/)[1];
   expect([...table.matchAll(/<td>/g)]).toHaveLength(24);
   expect(table).toContain('₹39,990');
-  expect(table).toContain('₹1,35,500');
+  expect(table).toContain('₹1,35,000');
+  expect(html).toContain('Daily care');
+  expect(html).toContain('Kesha Dhoopanam');
   if (process.env.PLAYWRIGHT_BASE_URL) {
     const origin = new URL(process.env.PLAYWRIGHT_BASE_URL).origin;
     expect(html).toContain(`rel="canonical" href="${origin}/"`);
@@ -22,7 +24,7 @@ test('answer content and complete pricing are present in server HTML without Jav
     const sitemap = await request.get('/sitemap.xml');
     expect(await sitemap.text()).toContain(`<loc>${origin}/</loc>`);
     const summary = await request.get('/llms.txt');
-    expect(await summary.text()).toContain('| 40 | 106000 | 124000 | 123000 | 135500 |');
+    expect(await summary.text()).toContain('| 40 | 106000 | 124000 | 123000 | 135000 |');
   }
 });
 
@@ -45,20 +47,60 @@ test('structured business data uses confirmed location and FAQ answers match vis
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
 });
 
-test('comparison table stays below the selector and scrolls on narrow screens', async ({ page }) => {
+test('price comparison shows all four room prices per mobile card and a desktop table', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/');
   await page.getByText('Compare all published package prices', { exact: false }).click();
-  await expect(page.getByRole('table')).toBeVisible();
+  await expect(page.getByRole('table')).toBeHidden();
+  const cards = page.locator('#package-prices .price-card');
+  await expect(cards).toHaveCount(6);
+  await expect(cards.locator('dd')).toHaveCount(24);
+  await expect(cards.last()).toContainText('2 BHK AC₹1,35,000');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  expect(await page.locator('.table-scroll').evaluate(element => getComputedStyle(element).overflowX)).toBe('auto');
+  for (const card of await cards.all()) {
+    const box = await card.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#packages').scrollIntoViewIfNeeded();
   const picker = await page.locator('.package-picker').boundingBox();
   const summary = await page.locator('.package-summary').boundingBox();
   const comparison = await page.locator('#package-prices').boundingBox();
+  await expect(page.getByRole('table')).toBeVisible();
+  await expect(cards.first()).toBeHidden();
   expect(Math.abs(picker.y - summary.y)).toBeLessThan(2);
   expect(summary.x).toBeGreaterThan(picker.x + picker.width);
   expect(comparison.y).toBeGreaterThanOrEqual(summary.y + summary.height);
+});
+
+test('Malayalam guide renders shared prices without JavaScript and links back to English', async ({ browser, request }) => {
+  const response = await request.get('/ml.html');
+  const html = await response.text();
+  expect(html).toContain('<html lang="ml">');
+  expect(html).toContain('₹1,35,000');
+  expect(html).not.toContain('<!-- PACKAGE_PRICE_CARDS -->');
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } });
+  const page = await context.newPage();
+  await page.goto(new URL('/ml.html', response.url()).href);
+  await expect(page.locator('.price-card dd')).toHaveCount(24);
+  await expect(page.locator('.language-switch a')).toHaveAttribute('href', '/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.price-card').last().locator('a').click();
+  await expect(page).toHaveURL(/stay=40&room=1&ac=0#packages$/);
+  await context.close();
+});
+
+test('branded error page offers recovery and Netlify preserves a real 404 status', async ({ page, request }) => {
+  await page.goto('/404.html');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('A wrong turn');
+  await expect(page.getByRole('link', { name: 'Back to our website' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: /Call us/ })).toHaveAttribute('href', 'tel:+919947013023');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+  if (process.env.PLAYWRIGHT_BASE_URL) {
+    const response = await request.get('/missing-review-test-page');
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain('A wrong turn');
+  }
 });

@@ -1,5 +1,6 @@
 import './style.css';
 import { packages, currency } from './packages.js';
+import { schedules } from './schedules.js';
 const whatsapp = message => `https://wa.me/919947013023?text=${encodeURIComponent(message)}`;
 const enquiryInterest = document.querySelector('#enquiry-interest');
 let enquiryInterestEdited = false;
@@ -51,6 +52,11 @@ function enquiryStay() {
   return selected ? selectedStay(selected) : null;
 }
 
+function updateQuickContact(href) {
+  document.querySelector('#quick-whatsapp').href = href;
+  document.querySelector('.whatsapp-float').href = href;
+}
+
 function updateEnquiryReview() {
   const stay = enquiryStay();
   const serviceNotes = {
@@ -62,6 +68,9 @@ function updateEnquiryReview() {
     ? `${stay.days}-day stay · ${stay.room} · ${stay.cooling} · ${stay.price} published package total. Confirm current pricing and availability.`
     : serviceNotes[enquiryInterest.value];
   document.querySelector('#edit-accommodation').hidden = !stay;
+  const details = stay ? ` My preferred room is ${stay.room}, ${stay.cooling} (published rate ${stay.price}).` : '';
+  const href = whatsapp(`Hello Ayshu'z, I'd like to know more about ${enquiryInterest.value}.${details} Please share current details and availability.`);
+  updateQuickContact(href);
 }
 
 function updatePackage() {
@@ -69,6 +78,7 @@ function updatePackage() {
   document.querySelector('#selected-days').textContent = days;
   document.querySelector('#selected-room').textContent = `${room} · ${cooling} accommodation`;
   document.querySelector('#package-price').textContent = price;
+  document.querySelector('#package-highlights').textContent = `In this ${days}-day schedule: ${schedules[days].highlight} All care is subject to assessment.`;
   document.querySelector('#selection-feedback').textContent = `${days} days · ${room} · ${cooling} · ${price}`;
   document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
   document.querySelector('#duration-price-context').textContent = `Published totals for ${room} · ${cooling}. Not nightly rates.`;
@@ -82,6 +92,7 @@ function updatePackage() {
   document.querySelector('#share-status').textContent = '';
   if (!enquiryInterestEdited) enquiryInterest.value = `a ${days}-day postnatal stay`;
   updateEnquiryReview();
+  updateQuickContact(document.querySelector('#package-enquiry').href);
 }
 document.querySelectorAll('.package-picker input').forEach(input => input.addEventListener('change', updatePackage));
 updatePackage();
@@ -141,18 +152,31 @@ function openPoster(name, title) {
   posterImage.alt = `${title}: original Ayshu'z poster with services and published details`;
   document.querySelector('#poster-original').href = source;
   document.querySelector('#poster-title').textContent = title;
+  const schedule = document.querySelector('#poster-schedule');
+  schedule.replaceChildren();
   if (name.startsWith('package-')) {
     const { days, room, cooling, price } = selectedStay();
     document.querySelector('#poster-summary').textContent = `${days}-day stay · ${room} · ${cooling} · ${price} published package rate. Includes scheduled mother care, baby bath and massage, meals for mother and bystander, patient medicines, and laundry.`;
     document.querySelector('#poster-enquiry').href = document.querySelector('#package-enquiry').href;
+    schedule.append(document.querySelector(`#schedule-${days} .schedule-groups`).cloneNode(true));
+    enquiryInterest.value = `a ${days}-day postnatal stay`;
   } else {
     document.querySelector('#poster-summary').textContent = name === 'wellness'
       ? 'One-day rejuvenation: ₹1,500 published rate. Head, face, foot and full-body oil massage, steam bath, Kizhi, and doctor consultation.'
       : 'Outpatient postnatal care: visit for care and return home without residential admission. Contact our team for pricing, suitability, and appointments.';
     document.querySelector('#poster-enquiry').href = whatsapp(`Hello Ayshu'z, I'd like more information about ${title.toLowerCase()}.`);
+    const note = document.createElement('p');
+    note.textContent = name === 'wellness'
+      ? 'Male therapists for men and female therapists for women are listed for this package. Confirm availability and clinical suitability before arranging a visit.'
+      : 'Care for mothers and babies, including Ayurvedic care under a doctor’s supervision. Please ask for the individual treatment plan, appointment times and prices.';
+    schedule.append(note);
+    enquiryInterest.value = name === 'wellness' ? 'the one-day rejuvenation package' : 'outpatient postnatal care';
   }
+  enquiryInterestEdited = true;
+  updateEnquiryReview();
+  document.querySelector('.poster-artwork').open = false;
   posterDialog.showModal();
-  posterDialog.scrollTop = 0;
+  document.querySelector('.poster-content').scrollTop = 0;
 }
 document.querySelector('#package-details').addEventListener('click', () => {
   const { days } = selectedPackage();
@@ -182,6 +206,11 @@ document.querySelector('#enquiry-form').addEventListener('submit', event => {
   window.location.assign(whatsapp(`${greeting} I'd like to know more about ${interest}.${stayDetails} Please share current details and availability.`));
 });
 document.querySelector('#year').textContent = new Date().getFullYear();
+
+const contactObserver = new IntersectionObserver(entries => {
+  document.body.classList.toggle('form-in-view', entries[0].isIntersecting);
+}, { rootMargin: '-90px 0px -84px 0px' });
+contactObserver.observe(document.querySelector('#enquiry-form'));
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const observer = new IntersectionObserver(entries => {

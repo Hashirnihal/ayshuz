@@ -4,7 +4,7 @@ export const packages = [
   { days: 14, prices: [40000, 44999, 43000, 48499] },
   { days: 21, prices: [53999, 58999, 57999, 63999] },
   { days: 28, prices: [73000, 83000, 81999, 90000] },
-  { days: 40, prices: [106000, 124000, 123000, 135500] },
+  { days: 40, prices: [106000, 124000, 123000, 135000] },
 ];
 
 export const roomTypes = ['1 BHK Non-AC', '1 BHK AC', '2 BHK Non-AC', '2 BHK AC'];

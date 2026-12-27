@@ -41,4 +41,7 @@ await sharp(originals.brand)
 await sharp(originals.wellness)
   .extract({ left: 412, top: 94, width: 355, height: 314 })
   .webp({ quality: 88 }).toFile(join(output, 'ayurveda.webp'));
+await sharp(originals.wellness)
+  .extract({ left: 412, top: 164, width: 340, height: 195 })
+  .webp({ quality: 88 }).toFile(join(output, 'ayurveda-clean.webp'));
 console.log('Optimized supplied images and extracted brand assets.');

@@ -45,11 +45,20 @@ test('structured business data uses confirmed location and FAQ answers match vis
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
 });
 
-test('published comparison table remains usable on narrow screens', async ({ page }) => {
+test('comparison table stays below the selector and scrolls on narrow screens', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/');
   await page.getByText('Compare all published package prices', { exact: false }).click();
   await expect(page.getByRole('table')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await page.locator('.table-scroll').evaluate(element => getComputedStyle(element).overflowX)).toBe('auto');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#packages').scrollIntoViewIfNeeded();
+  const picker = await page.locator('.package-picker').boundingBox();
+  const summary = await page.locator('.package-summary').boundingBox();
+  const comparison = await page.locator('#package-prices').boundingBox();
+  expect(Math.abs(picker.y - summary.y)).toBeLessThan(2);
+  expect(summary.x).toBeGreaterThan(picker.x + picker.width);
+  expect(comparison.y).toBeGreaterThanOrEqual(summary.y + summary.height);
 });

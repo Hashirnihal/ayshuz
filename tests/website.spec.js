@@ -69,6 +69,9 @@ test('enquiry opens an encoded, reviewable WhatsApp message without submitting p
 test('responsive layouts have no horizontal overflow, missing assets, or runtime errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto('/');

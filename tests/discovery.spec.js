@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { createHash } from 'node:crypto';
 
 test('answer content and complete pricing are present in server HTML without JavaScript', async ({ request }) => {
   const response = await request.get('/');
@@ -9,6 +10,20 @@ test('answer content and complete pricing are present in server HTML without Jav
   expect([...table.matchAll(/<td>/g)]).toHaveLength(24);
   expect(table).toContain('₹39,990');
   expect(table).toContain('₹1,35,500');
+  if (process.env.PLAYWRIGHT_BASE_URL) {
+    const origin = new URL(process.env.PLAYWRIGHT_BASE_URL).origin;
+    expect(html).toContain(`rel="canonical" href="${origin}/"`);
+    expect(html).toContain('content="index, follow, max-image-preview:large"');
+    const schema = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1];
+    const hash = createHash('sha256').update(schema).digest('base64');
+    expect(response.headers()['content-security-policy']).toContain(`'sha256-${hash}'`);
+    const robots = await request.get('/robots.txt');
+    expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+    const sitemap = await request.get('/sitemap.xml');
+    expect(await sitemap.text()).toContain(`<loc>${origin}/</loc>`);
+    const summary = await request.get('/llms.txt');
+    expect(await summary.text()).toContain('| 40 | 106000 | 124000 | 123000 | 135500 |');
+  }
 });
 
 test('structured business data uses confirmed location and FAQ answers match visible content', async ({ page }) => {

@@ -2,6 +2,10 @@
 
 Responsive business website for Ayshu'z in Mundappuram, Kolikkal, Poonoor. Built with semantic HTML, CSS and vanilla JavaScript, bundled by Vite. No database, patient data collection, analytics, or external font requests.
 
+Live website: https://ayshuz.netlify.app
+
+Source: https://github.com/Hashirnihal/ayshuz
+
 ## Develop and test
 
 Requires Node.js 24 and npm.
@@ -14,7 +18,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, and overflow at five viewport widths.
+The eight tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, overflow at five viewport widths, server-rendered pricing, and matching structured data. Set `PLAYWRIGHT_BASE_URL=https://ayshuz.netlify.app` to run the same tests against the public deployment.
 
 ## Content
 
@@ -32,9 +36,9 @@ The image preparation script is optional: `node scripts/prepare-assets.mjs "<ori
 
 ## Netlify deployment
 
-Import the GitHub repository in Netlify, choose the **Free** plan, and deploy. `netlify.toml` configures the build (`npm run build`), publish directory (`dist`), Node version, and response security headers. No environment variables are needed. Use Netlify's GitHub integration for automatic deployments from `main`.
+The `ayshuz` project is connected to `Hashirnihal/ayshuz` on the verified Netlify **Free** account. A read-only deploy key and native Netlify GitHub push webhook deploy changes to `main` automatically. `netlify.toml` configures the build (`npm run build`), publish directory (`dist`), Node version, and response security headers. No application secrets are needed.
 
-Netlify's Free plan is usage-limited, not unlimited. Monitor credits in the dashboard; do not enable paid upgrades or automatic purchases without approval. The hosted `netlify.app` subdomain does not require purchasing a domain.
+Netlify's Free plan is usage-limited, not unlimited. Monitor the account's bandwidth and build quotas in the dashboard; do not enable paid upgrades or automatic purchases without approval. The hosted `netlify.app` subdomain does not require purchasing a domain. The optional injected Netlify badge is disabled using the account's included removal capability so it does not add third-party scripts or conflict with the site's Content Security Policy.
 
 ## GEO, AEO, and local search
 
@@ -54,8 +58,10 @@ After publication, verify ownership in Google Search Console and Bing Webmaster 
 For a manual CLI deployment after authenticating:
 
 ```sh
-npm run build
+SITE_URL=https://ayshuz.netlify.app npm run build
 npx netlify-cli deploy --prod --dir=dist
 ```
+
+In PowerShell, set the build origin with `$env:SITE_URL='https://ayshuz.netlify.app'` before `npm run build`.
 
 WhatsApp enquiries open an external message for the visitor to review and send; they are not confirmed bookings. Google Maps is opened only after a visitor clicks its link. The hosting provider may retain standard access logs.

@@ -3,12 +3,33 @@ import { packages, currency } from './packages.js';
 const whatsapp = message => `https://wa.me/919947013023?text=${encodeURIComponent(message)}`;
 const enquiryInterest = document.querySelector('#enquiry-interest');
 let enquiryInterestEdited = false;
-enquiryInterest.addEventListener('change', () => { enquiryInterestEdited = true; });
+enquiryInterest.addEventListener('change', () => {
+  enquiryInterestEdited = true;
+  updateEnquiryReview();
+});
 const durationOptions = document.querySelector('#duration-options');
 for (const { days } of packages) {
   const label = document.createElement('label');
-  label.innerHTML = `<input type="radio" name="duration" value="${days}" ${days === 14 ? 'checked' : ''} /><span><strong>${days}</strong> days</span>`;
+  label.innerHTML = `<input type="radio" name="duration" value="${days}" ${days === 14 ? 'checked' : ''} /><span><span><strong>${days}</strong> days</span><span class="duration-price"></span></span>`;
   durationOptions.append(label);
+}
+
+const sharedParams = new URLSearchParams(window.location.search);
+if (['stay', 'room', 'ac'].some(key => sharedParams.has(key))) {
+  const valid = ['stay', 'room', 'ac'].every(key => sharedParams.getAll(key).length === 1)
+    && packages.some(item => String(item.days) === sharedParams.get('stay'))
+    && ['1', '2'].includes(sharedParams.get('room'))
+    && ['0', '1'].includes(sharedParams.get('ac'));
+  const notice = document.querySelector('#shared-stay-notice');
+  notice.hidden = false;
+  if (valid) {
+    document.querySelector(`input[name="duration"][value="${sharedParams.get('stay')}"]`).checked = true;
+    document.querySelector(`input[name="room"][value="${sharedParams.get('room') === '1' ? '0' : '2'}"]`).checked = true;
+    document.querySelector('#air-conditioning').checked = sharedParams.get('ac') === '1';
+    notice.textContent = 'A shared choice, ready to explore. You can change any preference below.';
+  } else {
+    notice.textContent = 'This shared package link is incomplete or unavailable. Showing the default 14-day, 1 BHK, Non-AC choice instead. Choose your preferences below.';
+  }
 }
 
 function selectedPackage() {
@@ -16,14 +37,31 @@ function selectedPackage() {
   return packages.find(item => item.days === days);
 }
 
-function selectedStay() {
-  const selected = selectedPackage();
+function selectedStay(selected = selectedPackage()) {
   const roomIndex = Number(document.querySelector('input[name="room"]:checked').value);
   const ac = document.querySelector('#air-conditioning').checked;
   const room = `${roomIndex === 0 ? '1' : '2'} BHK`;
   const cooling = ac ? 'AC' : 'Non-AC';
   const price = currency.format(selected.prices[roomIndex + Number(ac)]);
   return { days: selected.days, room, cooling, price };
+}
+
+function enquiryStay() {
+  const selected = packages.find(item => enquiryInterest.value === `a ${item.days}-day postnatal stay`);
+  return selected ? selectedStay(selected) : null;
+}
+
+function updateEnquiryReview() {
+  const stay = enquiryStay();
+  const serviceNotes = {
+    'outpatient postnatal care': 'Outpatient postnatal care. Ask our team about pricing, suitability, and appointments.',
+    'the one-day rejuvenation package': 'One-day rejuvenation · ₹1,500 published package rate. Confirm current details with our team.',
+    'visiting the centre': 'A visit to the centre. Ask our team to arrange a suitable time.',
+  };
+  document.querySelector('#enquiry-selection').textContent = stay
+    ? `${stay.days}-day stay · ${stay.room} · ${stay.cooling} · ${stay.price} published package total. Confirm current pricing and availability.`
+    : serviceNotes[enquiryInterest.value];
+  document.querySelector('#edit-accommodation').hidden = !stay;
 }
 
 function updatePackage() {
@@ -33,10 +71,36 @@ function updatePackage() {
   document.querySelector('#package-price').textContent = price;
   document.querySelector('#selection-feedback').textContent = `${days} days · ${room} · ${cooling} · ${price}`;
   document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
+  document.querySelector('#duration-price-context').textContent = `Published totals for ${room} · ${cooling}. Not nightly rates.`;
+  durationOptions.querySelectorAll('.duration-price').forEach((element, index) => {
+    element.textContent = selectedStay(packages[index]).price;
+  });
+  const link = new URL(window.location.pathname, window.location.origin);
+  link.search = new URLSearchParams({ stay: days, room: room.startsWith('1') ? '1' : '2', ac: cooling === 'AC' ? '1' : '0' });
+  link.hash = 'packages';
+  document.querySelector('#stay-link').value = link.href;
+  document.querySelector('#share-status').textContent = '';
   if (!enquiryInterestEdited) enquiryInterest.value = `a ${days}-day postnatal stay`;
+  updateEnquiryReview();
 }
 document.querySelectorAll('.package-picker input').forEach(input => input.addEventListener('change', updatePackage));
 updatePackage();
+
+document.querySelector('#copy-stay').addEventListener('click', async () => {
+  const input = document.querySelector('#stay-link');
+  const link = input.value;
+  const status = document.querySelector('#share-status');
+  try {
+    await navigator.clipboard.writeText(link);
+    status.textContent = input.value === link
+      ? 'Package link copied. Share it with someone planning your stay.'
+      : 'Your choice changed while copying. Copy the updated link again.';
+  } catch {
+    input.focus();
+    input.select();
+    status.textContent = 'Automatic copying is unavailable. Select and copy the package link above.';
+  }
+});
 
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
@@ -110,9 +174,9 @@ document.querySelector('#enquiry-form').addEventListener('submit', event => {
   event.preventDefault();
   const name = document.querySelector('#enquiry-name').value.trim();
   const interest = enquiryInterest.value;
-  const { days, room, cooling, price } = selectedStay();
-  const stayDetails = interest === `a ${days}-day postnatal stay`
-    ? ` My preferred room is ${room}, ${cooling} (published rate ${price}).`
+  const stay = enquiryStay();
+  const stayDetails = stay
+    ? ` My preferred room is ${stay.room}, ${stay.cooling} (published rate ${stay.price}).`
     : '';
   const greeting = name ? `Hello Ayshu'z, my name is ${name}.` : `Hello Ayshu'z.`;
   window.location.assign(whatsapp(`${greeting} I'd like to know more about ${interest}.${stayDetails} Please share current details and availability.`));

@@ -69,8 +69,9 @@
           <div class="section-heading reveal"><div><p class="eyebrow">YOUR STAY, YOUR PACE</p><h2>A little time for <em>you.</em><br />A beautiful start for both.</h2></div><p>From a week of thoughtful care to a longer stay, find a package that feels right for your family.</p></div>
           <div class="package-layout">
             <div class="package-picker">
-              <fieldset class="duration-field"><legend>01 <span>Choose your length of stay</span></legend><div class="duration-options" id="duration-options"></div></fieldset>
-              <fieldset class="room-field"><legend>02 <span>Make yourself at home</span></legend><div class="room-options">
+              <p id="shared-stay-notice" class="shared-stay-notice" role="status" hidden></p>
+              <fieldset class="duration-field" aria-describedby="duration-price-context"><legend>01 <span>Choose your length of stay</span></legend><p id="duration-price-context" class="picker-hint">Published totals for 1 BHK · Non-AC. Not nightly rates.</p><div class="duration-options" id="duration-options"></div></fieldset>
+              <fieldset id="accommodation" class="room-field" tabindex="-1"><legend>02 <span>Make yourself at home</span></legend><div class="room-options">
                 <label><input type="radio" name="room" value="0" checked /><span>1 BHK<small>A cosy space for your stay</small></span></label>
                 <label><input type="radio" name="room" value="2" /><span>2 BHK<small>A little more room for family</small></span></label>
               </div></fieldset>
@@ -87,6 +88,12 @@
               <a id="package-enquiry" class="button button-gold" href="https://wa.me/919947013023" target="_blank" rel="noopener noreferrer">Enquire about this stay <span aria-hidden="true">↗</span></a>
               <button id="package-details" class="summary-details">View full package & treatment schedule <span aria-hidden="true">↗</span></button>
               <p class="price-note">Published package rates. Confirm current prices, inclusions, suitability, and availability with our team. Enquiries are not confirmed bookings.</p>
+              <details class="share-stay">
+                <summary>Share this choice with family <span aria-hidden="true">+</span></summary>
+                <label for="stay-link">Package link — no personal details included</label>
+                <div class="share-link-row"><input id="stay-link" type="url" readonly /><button id="copy-stay" type="button">Copy link</button></div>
+                <p id="share-status" role="status" aria-live="polite"></p>
+              </details>
             </article>
           </div>
           <details id="package-prices" class="price-comparison">
@@ -135,6 +142,11 @@
             <p class="eyebrow">LET’S START WITH A CONVERSATION</p>
             <h2>Your next chapter,<br /><em>with a little more care.</em></h2>
             <p>Tell us what you have in mind.<br />We’ll help you find a stay that feels like you.</p>
+            <ol class="enquiry-steps" aria-label="Before you book">
+              <li><span aria-hidden="true">01</span><div><strong>Start with a conversation</strong><p>Share your preferred stay or ask for help choosing.</p></div></li>
+              <li><span aria-hidden="true">02</span><div><strong>Check the details together</strong><p>Ask about care suitability, rooms, current prices, and a visit.</p></div></li>
+              <li><span aria-hidden="true">03</span><div><strong>Confirm before committing</strong><p>Check availability, payment and cancellation terms directly with the team.</p></div></li>
+            </ol>
             <a class="contact-phone" href="tel:+919947013023">+91 99470 13023 <span aria-hidden="true">↗</span></a>
             <a class="secondary-phone" href="tel:+918157013023">Also available: +91 81570 13023</a>
             <address>Mundappuram, Kolikkal, Poonoor</address>
@@ -147,6 +159,11 @@
             <h3>Ask about your care.</h3><p>Choose a package or service. Our team can help you plan the next step.</p>
             <label for="enquiry-name">Your first name <span>(optional)</span></label><input id="enquiry-name" name="name" autocomplete="given-name" maxlength="60" placeholder="What should we call you?" />
             <label for="enquiry-interest">I’d like to know about</label><select id="enquiry-interest" name="interest"><option value="a 14-day postnatal stay">14-day postnatal stay</option><option value="a 7-day postnatal stay">7-day postnatal stay</option><option value="a 10-day postnatal stay">10-day postnatal stay</option><option value="a 21-day postnatal stay">21-day postnatal stay</option><option value="a 28-day postnatal stay">28-day postnatal stay</option><option value="a 40-day postnatal stay">40-day postnatal stay</option><option value="outpatient postnatal care">Outpatient postnatal care</option><option value="the one-day rejuvenation package">One-day rejuvenation</option><option value="visiting the centre">Visiting the centre</option></select>
+            <div class="enquiry-review">
+              <span class="review-label">YOUR ENQUIRY AT A GLANCE</span>
+              <p id="enquiry-selection" role="status" aria-live="polite" aria-atomic="true"></p>
+              <a id="edit-accommodation" href="#accommodation">Change room or AC preference <span aria-hidden="true">↗</span></a>
+            </div>
             <button class="button" type="submit">Continue on WhatsApp <span aria-hidden="true">↗</span></button>
             <p class="form-note">Opens WhatsApp with a message you can review and send. Nothing is submitted or stored on this website. Please don’t include medical or sensitive personal information.</p>
           </form>

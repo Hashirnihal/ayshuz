@@ -18,13 +18,17 @@ npx playwright install chromium
 npm test
 ```
 
-The twelve tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, overflow at five viewport widths, server-rendered pricing, and matching structured data. UX checks also verify 16px essential copy, 44px minimum package controls, mobile CTA visibility, persistent navigation, poster zoom/close controls, and preservation of enquiry preferences. Set `PLAYWRIGHT_BASE_URL=https://ayshuz.netlify.app` to run the same tests against the public deployment.
+The fifteen tests cover all 24 published room/duration prices, WhatsApp message encoding, package posters, navigation, FAQ, privacy dialogs, reduced motion, asset loading, overflow at five viewport widths, server-rendered pricing, and matching structured data. UX checks also verify 16px essential copy, 44px minimum package controls, mobile CTA visibility, persistent navigation, poster zoom/close controls, enquiry preference preservation, share-link restoration/validation, and clipboard-denial recovery. Set `PLAYWRIGHT_BASE_URL=https://ayshuz.netlify.app` to run the same tests against the public deployment.
 
 ## Usability
 
 - Primary information uses 16px or larger text; supporting notes use 14px, with a darker muted colour for readability.
 - Navigation stays available while scrolling. The mobile Call / WhatsApp bar replaces the floating button, with bottom spacing and safe-area support.
 - Package changes announce the complete selection beside the controls. A visitor's explicitly selected enquiry service is not overwritten, and residential messages retain room and AC preferences.
+- Each duration tile shows its published total for the selected room and cooling, so visitors can compare budgets without opening every option.
+- The enquiry form previews the exact service or stay, accommodation, and published rate before opening WhatsApp. Choosing a different duration in the form recalculates its rate without changing the package picker.
+- Family-share links contain only `stay`, `room`, and `ac` preferences and open at the package section. Invalid or incomplete links explicitly explain the default choice. Clipboard failures leave the link selected with manual-copy instructions; no personal details are put into share links.
+- A three-step explanation distinguishes asking about care from confirming availability and booking terms. Compact mobile care cards retain their full text.
 - Interactive pricing cards stay still; 3D tilt is limited to the decorative hero artwork. Decorative animations stop after a few cycles and respect reduced-motion preferences.
 - Named dialogs provide a readable service summary, full-size poster link, image-loading feedback, and a close button that stays visible during scrolling.
 

@@ -17,6 +17,7 @@ test('all published package prices and enquiry links match the supplied posters'
       await page.locator('#air-conditioning').setChecked(index % 2 === 1);
       const price = `₹${values[index].toLocaleString('en-IN')}`;
       await expect(page.locator('#package-price')).toHaveText(price);
+      await expect(page.locator('.duration-price')).toHaveText(Object.values(prices).map(options => `₹${options[index].toLocaleString('en-IN')}`));
       await expect(page.locator('#selection-feedback')).toContainText(`${days} days`);
       await expect(page.locator('#selection-feedback')).toContainText(price);
       const href = await page.locator('#package-enquiry').getAttribute('href');
@@ -164,13 +165,73 @@ test('package enquiry form retains the selected room and cooling preference', as
   await page.locator('input[name="duration"][value="28"]').check();
   await page.locator('input[name="room"][value="2"]').check();
   await page.locator('#air-conditioning').check();
+  await expect(page.locator('#enquiry-selection')).toContainText('28-day stay · 2 BHK · AC · ₹90,000');
+  await page.locator('#enquiry-interest').selectOption('a 40-day postnatal stay');
+  await expect(page.locator('#enquiry-selection')).toContainText('40-day stay · 2 BHK · AC · ₹1,35,500');
+  await page.locator('#edit-accommodation').click();
+  await expect(page.locator('#accommodation')).toBeFocused();
+  await expect(page.locator('input[name="duration"][value="28"]')).toBeChecked();
   let message;
   await page.route('https://wa.me/**', async route => {
     message = new URL(route.request().url()).searchParams.get('text');
     await route.fulfill({ status: 200, contentType: 'text/html', body: 'WhatsApp navigation intercepted for test' });
   });
   await page.getByRole('button', { name: 'Continue on WhatsApp' }).click();
-  await expect.poll(() => message).toContain('28-day postnatal stay');
+  await expect.poll(() => message).toContain('40-day postnatal stay');
   expect(message).toContain('2 BHK, AC');
-  expect(message).toContain('₹90,000');
+  expect(message).toContain('₹1,35,500');
+});
+
+test('package links copy only stay preferences and restore the complete choice', async ({ page }) => {
+  await page.goto('/?name=Example&campaign=test');
+  await page.locator('input[name="duration"][value="40"]').check();
+  await page.locator('input[name="room"][value="2"]').check();
+  await page.locator('#air-conditioning').check();
+  await page.locator('.share-stay summary').click();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.copiedPackageLink = value; },
+    } });
+  });
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await expect(page.locator('#share-status')).toContainText('Package link copied');
+  const shared = await page.evaluate(() => window.copiedPackageLink);
+  const url = new URL(shared);
+  expect([...url.searchParams.entries()]).toEqual([['stay', '40'], ['room', '2'], ['ac', '1']]);
+  expect(url.hash).toBe('#packages');
+  await page.goto(shared);
+  await expect(page.locator('#package-price')).toHaveText('₹1,35,500');
+  await expect(page.locator('#selected-room')).toHaveText('2 BHK · AC accommodation');
+  await expect(page.locator('#enquiry-selection')).toContainText('40-day stay · 2 BHK · AC · ₹1,35,500');
+  await expect(page.locator('#shared-stay-notice')).toContainText('A shared choice');
+  await page.locator('input[name="duration"][value="7"]').check();
+  await expect(page.locator('#stay-link')).toHaveValue(/stay=7&room=2&ac=1#packages$/);
+});
+
+test('invalid or incomplete shared choices explicitly explain the default selection', async ({ page }) => {
+  for (const query of ['stay=10', 'stay=999&room=1&ac=0', 'stay=7&room=3&ac=1', 'stay=7&room=1&ac=2', 'stay=7&stay=40&room=1&ac=0']) {
+    await page.goto(`/?${query}#packages`);
+    await expect(page.locator('#shared-stay-notice')).toContainText('incomplete or unavailable');
+    await expect(page.locator('#selection-feedback')).toHaveText('14 days · 1 BHK · Non-AC · ₹40,000');
+  }
+});
+
+test('denied clipboard access provides a selectable link and clear recovery instructions', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/');
+  await page.locator('.share-stay summary').click();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async () => { throw new DOMException('Permission denied', 'NotAllowedError'); },
+    } });
+  });
+  await page.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await expect(page.locator('#share-status')).toContainText('Automatic copying is unavailable');
+  await expect(page.locator('#stay-link')).toBeFocused();
+  expect(await page.locator('#stay-link').evaluate(input => input.selectionEnd - input.selectionStart)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#enquiry-interest').selectOption('outpatient postnatal care');
+  await expect(page.locator('#edit-accommodation')).toBeHidden();
+  await expect(page.locator('#enquiry-selection')).toContainText('Outpatient postnatal care');
+  await expect(page.locator('#enquiry-selection')).not.toContainText('BHK');
 });

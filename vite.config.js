@@ -14,7 +14,7 @@ const businessId = `${origin}/#business`;
 const description = "Ayshu'z Postnatal Care & Wellness Centre offers residential postnatal stays, outpatient care, mother and baby care, and one-day Ayurvedic rejuvenation in Mundappuram, Kolikkal, Poonoor.";
 const plainText = html => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 const priceCards = (malayalam = false) => packages.map(({ days, prices }) => `<article class="price-card"><h3>${days} ${malayalam ? 'ദിവസം' : 'days'}</h3><dl>${prices.map((price, index) => `<div><dt>${roomTypes[index]}</dt><dd>${currency.format(price)}</dd></div>`).join('')}</dl><a class="text-link" href="${malayalam ? '/ml.html' : '/'}?stay=${days}&amp;room=1&amp;ac=0#packages">${malayalam ? 'ഈ പാക്കേജ് കാണുക' : `Explore ${days}-day stay`}</a></article>`).join('');
-const scheduleSections = () => packages.map(({ days }) => `<details id="schedule-${days}" class="care-schedule"><summary>${days}-day care schedule <span aria-hidden="true">+</span></summary><p>${schedules[days].highlight}</p>${scheduleMarkup(days)}</details>`).join('');
+const scheduleSections = (language = 'en') => packages.map(({ days }) => `<details id="schedule-${days}" class="care-schedule"><summary>${language === 'ml' ? `${days} ദിവസത്തെ പരിചരണ പട്ടിക` : `${days}-day care schedule`} <span aria-hidden="true">+</span></summary><p>${language === 'ml' ? schedules[days].highlightMl : schedules[days].highlight}</p>${scheduleMarkup(days, language)}</details>`).join('');
 let schemaHash;
 
 export default defineConfig({
@@ -34,7 +34,7 @@ export default defineConfig({
         return {
           html: html.replace('<!-- PACKAGE_PRICE_CARDS -->', priceCards(true))
             .replace('<!-- PACKAGE_PRICE_ROWS -->', packages.map(({ days, prices }) => `<tr><th scope="row">${days}</th>${prices.map(price => `<td>${currency.format(price)}</td>`).join('')}</tr>`).join(''))
-            .replace('<!-- PACKAGE_SCHEDULES -->', scheduleSections()),
+            .replace('<!-- PACKAGE_SCHEDULES -->', scheduleSections('ml')),
           tags: [
             { tag: 'link', attrs: { rel: 'canonical', href: `${origin}/ml.html` }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'robots', content: configuredUrl ? 'index, follow' : 'noindex, nofollow' }, injectTo: 'head' },

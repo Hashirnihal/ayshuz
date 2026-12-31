@@ -90,3 +90,35 @@ test('Malayalam enquiries and share links retain choices without leaking the nam
   expect(message).toContain('2 BHK, AC');
   expect(message).toContain('₹1,35,000');
 });
+
+test('all Malayalam package highlights and readable schedules stay translated', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ml.html#packages');
+  for (const [days, count] of [[7, 18], [10, 20], [14, 24], [21, 24], [28, 24], [40, 24]]) {
+    const schedule = page.locator(`#schedule-${days}`);
+    await expect(schedule.locator('summary')).toContainText(`${days} ദിവസത്തെ പരിചരണ പട്ടിക`);
+    expect(await schedule.textContent()).not.toMatch(/[a-z]/i);
+    await expect(schedule.locator('.schedule-groups li')).toHaveCount(count);
+    await expect(schedule.locator('.schedule-groups')).toContainText('ഒന്നിടവിട്ട ദിവസങ്ങളിൽ');
+    await page.locator(`input[name="duration"][value="${days}"]`).check();
+    await expect(page.locator('#package-highlights')).toContainText(`${days} ദിവസത്തെ പട്ടികയിൽ`);
+    expect(await page.locator('#package-highlights').textContent()).not.toMatch(/[a-z]/i);
+    await page.locator('#package-details').click();
+    await expect(page.locator('#poster-title')).toHaveText(`${days} ദിവസത്തെ പ്രസവാനന്തര പാക്കേജ്`);
+    await expect(page.locator('#poster-schedule li')).toHaveCount(count);
+    expect(await page.locator('#poster-schedule').textContent()).toBe(await schedule.locator('.schedule-groups').textContent());
+    await expect(page.locator('#poster-summary')).toContainText('അമ്മയ്ക്കുള്ള പരിചരണം');
+    await expect(page.locator('#poster-enquiry')).toBeInViewport();
+    expect(await page.locator('.poster-content').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await page.keyboard.press('Escape');
+  }
+});
+
+test('Google review links identify their reviewers in both languages', async ({ page }) => {
+  for (const path of ['/', '/ml.html']) {
+    await page.goto(path);
+    for (const name of ['Fathima Hanna', 'misna jebin', 'Fathima Kunjol', 'Syama k']) {
+      await expect(page.getByRole('link', { name: new RegExp(name) })).toHaveAttribute('href', /^https:\/\/maps\.app\.goo\.gl\//);
+    }
+  }
+});

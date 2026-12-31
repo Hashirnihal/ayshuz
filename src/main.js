@@ -80,7 +80,10 @@ function updatePackage() {
   document.querySelector('#selected-days').textContent = days;
   document.querySelector('#selected-room').textContent = text(`${room} · ${cooling} accommodation`, `${room} · ${cooling} മുറി`);
   document.querySelector('#package-price').textContent = price;
-  document.querySelector('#package-highlights').textContent = `In this ${days}-day schedule: ${schedules[days].highlight} All care is subject to assessment.`;
+  document.querySelector('#package-highlights').textContent = text(
+    `In this ${days}-day schedule: ${schedules[days].highlight} All care is subject to assessment.`,
+    `${days} ദിവസത്തെ പട്ടികയിൽ: ${schedules[days].highlightMl} എല്ലാ പരിചരണവും ആരോഗ്യപരിശോധനയ്ക്ക് വിധേയമാണ്.`,
+  );
   document.querySelector('#selection-feedback').textContent = `${days} ${text('days', 'ദിവസം')} · ${room} · ${cooling} · ${price}`;
   document.querySelector('#package-enquiry').href = whatsapp(`Hello Ayshu'z, I am interested in the ${days}-day postnatal package with ${room}, ${cooling} accommodation (published rate ${price}). Please confirm current pricing, inclusions, and availability.`);
   document.querySelector('#duration-price-context').textContent = text(`Published totals for ${room} · ${cooling}. Not nightly rates.`, `${room} · ${cooling} — മുഴുവൻ താമസത്തിനുള്ള പാക്കേജ് തുക.`);
@@ -149,32 +152,33 @@ const posterImage = document.querySelector('#poster-image');
 const posterStatus = document.querySelector('#poster-status');
 posterImage.addEventListener('load', () => { posterStatus.textContent = ''; });
 posterImage.addEventListener('error', () => {
-  posterStatus.textContent = 'The poster could not be loaded. Try the full-size link above, or contact our team for the schedule.';
+  posterStatus.textContent = text('The poster could not be loaded. Try the full-size link above, or contact our team for the schedule.', 'പോസ്റ്റർ ലോഡ് ചെയ്യാനായില്ല. മുകളിലെ ലിങ്ക് ഉപയോഗിക്കുകയോ പട്ടികയ്ക്കായി ഞങ്ങളുമായി ബന്ധപ്പെടുകയോ ചെയ്യൂ.');
 });
 function openPoster(name, title) {
   const source = `/images/${name}.webp`;
-  posterStatus.textContent = 'Loading poster…';
+  posterStatus.textContent = text('Loading poster…', 'പോസ്റ്റർ ലോഡ് ചെയ്യുന്നു…');
   posterImage.src = source;
-  posterImage.alt = `${title}: original Ayshu'z poster with services and published details`;
+  const displayTitle = text(title, name.startsWith('package-') ? `${selectedPackage().days} ദിവസത്തെ പ്രസവാനന്തര പാക്കേജ്` : name === 'wellness' ? 'ഒരു ദിവസത്തെ വെൽനെസ് പാക്കേജ്' : 'ഔട്ട്പേഷ്യന്റ് പ്രസവാനന്തര പരിചരണം');
+  posterImage.alt = text(`${title}: Ayshu'z package poster with services and published details`, `${displayTitle}: സേവനങ്ങളും നിരക്കുകളും നൽകിയ Ayshu’z പോസ്റ്റർ`);
   document.querySelector('#poster-original').href = source;
-  document.querySelector('#poster-title').textContent = title;
+  document.querySelector('#poster-title').textContent = displayTitle;
   const schedule = document.querySelector('#poster-schedule');
   schedule.replaceChildren();
   if (name.startsWith('package-')) {
     const { days, room, cooling, price } = selectedStay();
-    document.querySelector('#poster-summary').textContent = `${days}-day stay · ${room} · ${cooling} · ${price} published package rate. Includes scheduled mother care, baby bath and massage, meals for mother and bystander, patient medicines, and laundry.`;
+    document.querySelector('#poster-summary').textContent = text(`${days}-day stay · ${room} · ${cooling} · ${price} published package rate. Includes scheduled mother care, baby bath and massage, meals for mother and bystander, patient medicines, and laundry.`, `${days} ദിവസം · ${room} · ${cooling} · ${price} പ്രസിദ്ധീകരിച്ച പാക്കേജ് തുക. അമ്മയ്ക്കുള്ള പരിചരണം, കുഞ്ഞിന്റെ കുളിയും മസാജും, അമ്മയ്ക്കും കൂടെ നിൽക്കുന്ന വ്യക്തിക്കും ഭക്ഷണം, രോഗിക്കുള്ള മരുന്നുകൾ, വസ്ത്രം അലക്കൽ എന്നിവ ഉൾപ്പെടുന്നു.`);
     document.querySelector('#poster-enquiry').href = document.querySelector('#package-enquiry').href;
     schedule.append(document.querySelector(`#schedule-${days} .schedule-groups`).cloneNode(true));
     enquiryInterest.value = `a ${days}-day postnatal stay`;
   } else {
     document.querySelector('#poster-summary').textContent = name === 'wellness'
-      ? 'One-day rejuvenation: ₹1,500 published rate. Head, face, foot and full-body oil massage, steam bath, Kizhi, and doctor consultation.'
-      : 'Outpatient postnatal care: visit for care and return home without residential admission. Contact our team for pricing, suitability, and appointments.';
+      ? text('One-day rejuvenation: ₹1,500 published rate. Head, face, foot and full-body oil massage, steam bath, Kizhi, and doctor consultation.', 'ഒരു ദിവസത്തെ വെൽനെസ് പാക്കേജ് — ₹1,500. തല, മുഖം, പാദം, ശരീരം എന്നിവയ്ക്കുള്ള ഓയിൽ മസാജ്, സ്റ്റീം ബാത്ത്, കിഴി, ഡോക്ടറുടെ കൺസൾട്ടേഷൻ എന്നിവ ഉൾപ്പെടുന്നു.')
+      : text('Outpatient postnatal care: visit for care and return home without residential admission. Contact our team for pricing, suitability, and appointments.', 'ഔട്ട്പേഷ്യന്റ് പ്രസവാനന്തര പരിചരണം: അഡ്മിഷൻ ഇല്ലാതെ കേന്ദ്രത്തിൽ വന്ന് പരിചരണം നേടി മടങ്ങാം. നിരക്ക്, അനുയോജ്യത, സമയം എന്നിവ അറിയാൻ ബന്ധപ്പെടുക.');
     document.querySelector('#poster-enquiry').href = whatsapp(`Hello Ayshu'z, I'd like more information about ${title.toLowerCase()}.`);
     const note = document.createElement('p');
     note.textContent = name === 'wellness'
-      ? 'Male therapists for men and female therapists for women are listed for this package. Confirm availability and clinical suitability before arranging a visit.'
-      : 'Care for mothers and babies, including Ayurvedic care under a doctor’s supervision. Please ask for the individual treatment plan, appointment times and prices.';
+      ? text('Male therapists for men and female therapists for women are listed for this package. Confirm availability and clinical suitability before arranging a visit.', 'ഈ പാക്കേജിൽ പുരുഷന്മാർക്ക് പുരുഷ തെറാപ്പിസ്റ്റും സ്ത്രീകൾക്ക് വനിതാ തെറാപ്പിസ്റ്റും ലഭ്യമെന്നാണ് നൽകിയിരിക്കുന്നത്. അപ്പോയിന്റ്മെന്റും അനുയോജ്യതയും മുൻകൂട്ടി ഉറപ്പാക്കുക.')
+      : text('Care for mothers and babies, including Ayurvedic care under a doctor’s supervision. Please ask for the individual treatment plan, appointment times and prices.', 'അമ്മയ്ക്കും കുഞ്ഞിനുമുള്ള പരിചരണവും ഡോക്ടറുടെ മേൽനോട്ടത്തിലുള്ള ആയുർവേദ പരിചരണവും ഉൾപ്പെടുന്നു. ചികിത്സാ പദ്ധതി, സമയം, നിരക്ക് എന്നിവ അറിയാൻ ബന്ധപ്പെടുക.');
     schedule.append(note);
     enquiryInterest.value = name === 'wellness' ? 'the one-day rejuvenation package' : 'outpatient postnatal care';
   }

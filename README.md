@@ -30,9 +30,9 @@ The browser tests cover all 24 published room/duration prices, WhatsApp message 
 - Family-share links contain only `stay`, `room`, and `ac` preferences and open at the package section. Invalid or incomplete links explicitly explain the default choice. Clipboard failures leave the link selected with manual-copy instructions; no personal details are put into share links.
 - A three-step explanation distinguishes asking about care from confirming availability and booking terms. Compact mobile care cards retain their full text.
 - Interactive pricing cards stay still; 3D tilt is limited to the decorative hero artwork. Decorative animations stop after a few cycles and respect reduced-motion preferences.
-- Named dialogs provide a readable treatment schedule, optional original poster, image-loading feedback, and persistent close/WhatsApp controls. Quick-contact links reflect the enquiry service, including services opened from the outpatient/wellness cards. Floating contact controls disappear while the enquiry form or a dialog is visible.
+- Named dialogs provide a readable treatment schedule, optional package poster, image-loading feedback, and persistent close/WhatsApp controls. Quick-contact links reflect the enquiry service, including services opened from the outpatient/wellness cards. Floating contact controls disappear while the enquiry form or a dialog is visible.
 - Mobile price comparison uses six duration cards with all four prices; desktop retains the table. Outpatient text and its action stack at mobile widths. The smaller mother/baby artwork appears alongside the mobile headline.
-- The Malayalam page preserves the approved Malayalam wording but uses the same hero artwork, navigation, care cards, interactive package selector, room controls, comparison layouts, centre imagery, dialogs, contact form and animations as English. Both pages load the same stylesheet and JavaScript. Language switching carries only stay/room/AC preferences; names are never included. Clinical schedules and their highlights remain explicitly labelled English, as before.
+- The Malayalam page preserves the approved Malayalam wording but uses the same hero artwork, navigation, care cards, interactive package selector, room controls, comparison layouts, centre imagery, dialogs, contact form and animations as English. Both pages load the same stylesheet and JavaScript. Language switching carries only stay/room/AC preferences; names are never included. All six readable schedules, treatment labels, frequencies, highlights and dialog summaries are also translated; the supplied poster artwork remains English. Tests check every duration for untranslated schedule/highlight text and mobile dialog overflow.
 
 These are implementation and heuristic UX checks, not a formal accessibility certification or a substitute for testing with actual mothers and family members. Real room photos, verified staff credentials, and consented testimonials would strengthen trust; do not invent them.
 
@@ -45,7 +45,7 @@ These are implementation and heuristic UX checks, not a formal accessibility cer
 - Colours, responsive layouts, and motion: `src/style.css`.
 - Optimized source artwork and extracted logo/favicon: `public/images/`.
 - The 10-day 2 BHK AC price is **₹39,990**. The 40-day 2 BHK AC price is **₹1,35,000**, visually verified against its poster and explicitly confirmed by the owner during the PDF review update. The previous ₹1,35,500 transcription was incorrect.
-- Four owner-supplied Google review permalinks are linked without republishing reviewer identities, quotes, star counts or aggregate-rating schema.
+- Four owner-supplied Google review permalinks use the display names verified on the linked Google Maps reviews: Fathima Hanna, misna jebin, Fathima Kunjol and Syama k. Review text, star counts and aggregate-rating schema are not republished.
 - The one-day therapist availability and English outpatient description reflect their supplied posters; they do not establish staff identities, credentials, night coverage or the assigned postnatal therapist.
 - `404.html` is Netlify's native branded error page; do not add an SPA catch-all redirect that turns unknown URLs into successful home-page responses.
 - Original seasonal offers and recruitment posters are not presented as active offers or current vacancies.
@@ -54,14 +54,15 @@ These are implementation and heuristic UX checks, not a formal accessibility cer
 
 The image preparation script is optional: `node scripts/prepare-assets.mjs "<original-attachment-directory>"`. It reads the supplied attachments without modifying them. Generated public assets are already included.
 
+The six package posters have spelling-only corrections for Complimentary, Alternate Days, Kizhi, Njavara Kizhi and times, as applicable. Prices, frequencies, photographs and logos are unchanged. `node scripts/correct-poster-spelling.mjs "<original-webp-directory>" "<separate-output-directory>"` reproduces these edits from the original 768 x 1152 WebP assets (not the already-corrected files). It verifies decoded pixels outside the edited text regions are unchanged and saves lossless WebP files. Rendering uses Times New Roman and Arial Narrow; inspect all outputs before replacing public images, particularly on machines without those fonts. Original assets remain in Git history.
+
 ### Owner input still needed from the PDF review
 
 - Staff names, roles, qualifications and consented photos; who treats postnatal mothers; night cover, emergency procedure and referral hospital.
 - Six to ten real interior/room/bathroom/treatment/food photos. No stock images are represented as actual facilities.
-- Clinician-reviewed treatment explanations and guidance on which duration suits which recovery needs.
+- The owner confirmed treatment timing and details depend on each patient's condition, so the website does not generalize clinical plans or recommend a stay by recovery need. Package-choice FAQs compare only the published schedules. Any future medical explanations require clinician review.
 - Price effective date, response time, deposit and cancellation policy. No dates, guarantees or terms have been invented; pricing caveats remain where needed.
-- Original editable artwork or revised posters for spelling corrections inside the raster images. Website schedule text uses corrected spelling (Kizhi, alternate days, complimentary, times); original posters are preserved as source documents.
-- The owner confirmed the existing Malayalam wording during the layout-consistency fix. Any future translation of the English clinical schedules still needs review.
+- The owner confirmed the existing Malayalam wording during the layout-consistency fix. Newly translated schedule terminology should also be reviewed by the centre; translation does not establish treatment suitability.
 - Changing the WhatsApp Business display name to “Ayshu’z Postnatal Care” requires the owner's WhatsApp account access and is not a website change.
 
 ## Netlify deployment
